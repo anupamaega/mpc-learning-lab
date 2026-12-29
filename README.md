@@ -1,8 +1,12 @@
 # MPC Learning Lab
 
+[Open the live lesson](https://anupamaega.github.io/mpc-learning-lab/) · [Telugu on mobile](docs/telugu-mobile.jpg) · [Interview walkthrough](docs/walkthrough.md) · [Test runs](https://github.com/anupamaega/mpc-learning-lab/actions)
+
 Why does adding **1** to the constant in *x² − 4x + 3* change two distinct roots into one?
 
 Try the first two problems side by side. The vertex moves from (2, −1) to (2, 0). At that second point the curve touches the horizontal axis, so entering the number 2 twice is a useful mistake to catch.
+
+![English practice view with a parabola crossing the x-axis at 1 and 3, a trace slider and the answer field](docs/desktop.jpg)
 
 ## Quadratics · first lesson
 
