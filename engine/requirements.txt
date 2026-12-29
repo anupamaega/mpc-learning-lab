@@ -1,0 +1,7 @@
+# Runtime and local server (Python 3.12)
+fastapi==0.133.0
+pydantic==2.13.4
+sympy==1.14.0
+uvicorn==0.41.0
+# FastAPI TestClient
+httpx==0.28.1
