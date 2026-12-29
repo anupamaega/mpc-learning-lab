@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter/index.css'
+import { levels, limits, loadDeck } from './deck.ts'
 import { Plot } from './Plot'
 import { analyze, check, polynomial, tidy, type Curve, type Problem } from './quadratic.ts'
 import './style.css'
@@ -35,7 +36,6 @@ function readProgress(): string[] {
 }
 
 const initial = {a:1, b:-4, c:3}
-const levels = ['easy','medium','hard']
 function Lab() {
   const [te,setTe] = useState(false)
   const t = (en: string, telugu: string) => te ? telugu : en
@@ -57,11 +57,9 @@ function Lab() {
   useEffect(() => {
     const request = new AbortController()
     setStatus('loading')
-    fetch(import.meta.env.BASE_URL + 'problems.json',{signal:request.signal})
-      .then(res => { if (!res.ok) throw Error('Unavailable'); return res.json() })
+    loadDeck(import.meta.env.BASE_URL + 'problems.json', request.signal, retry > 0)
       .then(data => {
-        if (!Array.isArray(data) || !levels.every(l => data.some(p => p.difficulty===l)))
-          throw Error('Incomplete deck')
+        if (request.signal.aborted) return
         setDeck(data)
         setStatus('ok')
       }).catch(() => { if (!request.signal.aborted) setStatus('error') })
@@ -145,8 +143,8 @@ function Lab() {
             </div>
             <h2>{t('Move the curve','వక్రరేఖను మార్చండి')}</h2>
             <p>{t('Change one coefficient at a time. When do the two roots meet?', 'ఒక్కో గుణకాన్ని మార్చండి. రెండు మూలాలు ఎప్పుడు కలుస్తాయి?')}</p>
-            {(['a','b','c'] as const).map((name,i)=>{
-              const limit = [3,16,30][i]
+            {(['a','b','c'] as const).map(name=>{
+              const limit = limits[name]
               const val = custom[name]
               const pos = name==='a' && val>0 ? val-1 : val
               const max = name==='a' ? 2 : limit
@@ -168,7 +166,7 @@ function Lab() {
               </p>
             </div>
           </> : !p ? <div role="status">{status==='error' ?
-            <><p>{t('Could not load the exercises. Explore still works.','ప్రశ్నలు అందుబాటులో లేవు. పరిశీలనను ప్రయత్నించండి.')}</p>
+            <><p>{t('We couldn’t load and verify the exercises. Try again or use Explore.','ప్రశ్నలను లోడ్ చేసి తనిఖీ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి లేదా పరిశీలనను ఎంచుకోండి.')}</p>
               <button onClick={()=>setRetry(retry+1)}>{t('Try again','మళ్లీ ప్రయత్నించండి')}</button></> :
             t('Loading exercises…','ప్రశ్నలను తెస్తున్నాం…')}</div> :
           <>
