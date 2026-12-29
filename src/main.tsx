@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter/index.css'
 import { levels, limits, loadDeck } from './deck.ts'
 import { Plot } from './Plot'
-import { analyze, check, polynomial, tidy, type Curve, type Problem } from './quadratic.ts'
+import { analyze, check, firstMiss, polynomial, tidy, type Curve, type Problem } from './quadratic.ts'
 import './style.css'
 
 declare global {
@@ -89,6 +89,7 @@ function Lab() {
       try { localStorage.setItem(key,JSON.stringify(next)) } catch { setTemporary(true) }
     }
   }
+  const miss = p && (result === 'incorrect' || result === 'duplicate') ? firstMiss(p,answer) : null
   const feedback = {
     correct:t('Correct. Each value makes the left side zero.','సరైన సమాధానం. ప్రతి విలువకు ఎడమ వైపు సున్నా అవుతుంది.'),
     duplicate:d===0 ? t('A double root counts once. Enter it just once.','సమాన మూలాలను ఒక్కసారే రాయండి.') :
@@ -183,14 +184,20 @@ function Lab() {
               <label htmlFor="answer">{t('Your answer','మీ సమాధానం')}</label>
               <div className="field">
                 <span aria-hidden="true">x =</span>
-                <input id="answer" value={answer} onChange={e=>{setAnswer(e.target.value);setResult(null)}} autoComplete="off" maxLength={64} aria-describedby="format feedback"/>
+                <input id="answer" value={answer} onChange={e=>{setAnswer(e.target.value);setResult(null)}} autoComplete="off" maxLength={64}
+                  aria-invalid={result !== null && result !== 'correct'} aria-describedby="format feedback"/>
               </div>
               <small id="format">{t('Separate different roots with a comma.','వేర్వేరు మూలాలను కామాతో వేరు చేయండి.')}</small>
               <div className="actions">
                 <button className="primary">{t('Check answer','సరిచూడండి')}</button>
                 <button type="button" className="link" aria-expanded={hint} onClick={()=>setHint(!hint)}>{hint?t('Hide hint','సూచన దాచండి'):t('Get a hint','సూచన')}</button>
               </div>
-              <div id="feedback" className={result==='correct'?'success':'error'} role="status">{result && feedback[result]}</div>
+              <div id="feedback" className={result==='correct'?'success':'error'} role="status">
+                {miss ? t(
+                  `At x = ${miss.x}, y = ${miss.y}. A root must give y = 0.`,
+                  `x = ${miss.x} అయితే y = ${miss.y}. మూలం వద్ద y = 0 కావాలి.`
+                ) : result && feedback[result]}
+              </div>
             </form>
             {hint && <p className="note">{d===0 ? t('The curve touches the axis once. Look for a perfect square.','వక్రరేఖ ఒక్కచోటే తాకుతుంది. పూర్ణ వర్గాన్ని గుర్తించండి.') :
               t('Trace x along the curve. A root makes y equal to zero.','వక్రరేఖపై x విలువను మార్చండి. y సున్నా అయినప్పుడు x ఒక మూలం.')}</p>}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { intersectionText, tracePoint } from './trace.ts'
 import { analyze, valueAt, tidy, type Curve } from './quadratic.ts'
 
 function ticks(start: number, end: number) {
@@ -10,8 +11,10 @@ function ticks(start: number, end: number) {
 
 type PlotProps = { curve: Curve; reveal: boolean; te: boolean }
 export function Plot({curve, reveal, te}: PlotProps) {
-  const {left,right,bottom,top,h,k,roots} = analyze(curve)
-  const [trace, setTrace] = useState<number | null>(null)
+  const frame = analyze(curve)
+  const {left,right,bottom,top,h,k,roots} = frame
+  const [selection, setSelection] = useState<number | null>(null)
+  const [hover, setHover] = useState<number | null>(null)
   const x = (v: number) => 36 + 588 * (v - left) / (right - left)
   const y = (v: number) => 24 + 326 * (top - v) / (top - bottom)
   const mid = (left + right) / 2
@@ -20,8 +23,13 @@ export function Plot({curve, reveal, te}: PlotProps) {
   const ctrl = valueAt(curve,left) + (mid-left) * (2*curve.a*left+curve.b)
   const path = ['M',x(left),y(valueAt(curve,left)), 'Q',x(mid),y(ctrl),
     x(right),y(valueAt(curve,right))].join(' ')
-  const reading = trace ?? h
-  const ordinate = valueAt(curve,reading)
+  const reading = hover ?? selection ?? h
+  const {y: ordinate, marker} = tracePoint(curve,frame,reading,reveal)
+  const direction = marker === 'above' ? (te ? 'గ్రాఫ్ పైన' : 'Above the plot') :
+    marker === 'below' ? (te ? 'గ్రాఫ్ కింద' : 'Below the plot') : ''
+  const pointName = reading === h ? (te ? 'శీర్షం' : 'Vertex') : (te ? 'బిందువు' : 'Point')
+  const spoken = [pointName, 'x = '+tidy(reading), 'y = '+tidy(ordinate), direction].filter(Boolean).join(', ')
+  const traceLabel = te ? 'x మార్చండి' : 'Trace x'
   const description = te
     ? 'పరావలయం. శీర్షం ' + tidy(h) + ', ' + tidy(k) + '. x అక్షంపై కలిసే బిందువులు ' + roots.length
     : 'Parabola with vertex (' + tidy(h) + ', ' + tidy(k) + ') and ' + roots.length + ' distinct x-intercept(s).'
@@ -32,9 +40,9 @@ export function Plot({curve, reveal, te}: PlotProps) {
         if (e.pointerType === 'touch') return
         const box = e.currentTarget.getBoundingClientRect()
         const f = ((e.clientX - box.left)*660/box.width - 36)/588
-        setTrace(Math.round((left + Math.min(1,Math.max(0,f)) * (right-left))*10)/10)
+        setHover(Math.round((left + Math.min(1,Math.max(0,f)) * (right-left))*10)/10)
       }}
-      onPointerLeave={() => setTrace(null)}>
+      onPointerLeave={() => setHover(null)}>
       <defs><clipPath id="plot"><rect x="36" y="24" width="588" height="326"/></clipPath></defs>
       {ticks(left,right).map(v => <g key={v}>
         <path d={'M'+x(v)+' 24v326'} className="grid"/>
@@ -53,20 +61,27 @@ export function Plot({curve, reveal, te}: PlotProps) {
       <g clipPath="url(#plot)">
         <path d={'M'+x(h)+' 24v326'} className="guide"/>
         <path d={path} className="curve"/>
-        {reveal && roots.map(v=><circle key={v} cx={x(v)} cy={y0} r={7} className="root"/>)}
-        <circle cx={x(reading)} cy={y(ordinate)} r={6} className="vertex"/>
       </g>
+      {marker === 'point' && <circle cx={x(reading)} cy={y(ordinate)} r={6} className="vertex"/>}
+      {marker === 'ring' && <circle cx={x(reading)} cy={y0} r={10} className="trace-ring"/>}
+      {direction && <path className="trace-arrow" d="M-6 7L0 0L6 7M0 0V16"
+        transform={'translate('+x(reading)+' '+(marker === 'above' ? 24 : 350)+') scale(1 '+(marker === 'above' ? 1 : -1)+')'}/>}
+      {reveal && roots.map(v=><circle key={v} cx={x(v)} cy={y0} r={7} className="root"/>)}
     </svg>
     <figcaption>
-      <span>{trace === null ? (te ? 'శీర్షం' : 'Vertex') : (te ? 'బిందువు' : 'Point')} <b>({tidy(reading)}, {tidy(ordinate)})</b></span>
+      <span>{pointName} <b>({tidy(reading)}, {tidy(ordinate)})</b>
+        {direction && <strong className="direction"> · {direction}</strong>}
+      </span>
       <span>{te ? 'సమమితి అక్షం' : 'Axis of symmetry'} <b>x = {tidy(h)}</b></span>
+      <label className="slider trace">
+        <span>{traceLabel}</span>
+        <input type="range" min={left} max={right} step={0.1} value={reading}
+          aria-label={traceLabel} aria-valuetext={spoken}
+          style={{backgroundSize: (100*(reading-left)/(right-left))+'% 6px'}}
+          onChange={e => { setHover(null); setSelection(e.currentTarget.valueAsNumber) }}/>
+        <span aria-hidden="true">{tidy(reading)}</span>
+      </label>
+      {reveal && <p className="intersection">{intersectionText(roots.length,te)}</p>}
     </figcaption>
-    <label className="slider trace">
-      <span>{te ? 'x మార్చండి' : 'Trace x'}</span>
-      <input type="range" min={left} max={right} step={0.1} value={reading}
-        style={{backgroundSize: (100*(reading-left)/(right-left))+'% 6px'}}
-        onChange={e => setTrace(e.currentTarget.valueAsNumber)}/>
-      <output>{tidy(reading)}</output>
-    </label>
   </figure>
 }

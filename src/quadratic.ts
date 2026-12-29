@@ -8,17 +8,32 @@ export type Problem = Curve & {
   factorization: string
 }
 
-export function check(roots: number[], raw: string) {
-  if (raw.length > 64) return 'invalid'
+function parseAnswer(raw: string) {
+  if (raw.length > 64) return null
   const parts = raw.replaceAll('−', '-').split(',').map(s => s.trim())
-  if (parts.length > 2 || !parts.every(s => /^[+-]?[0-9]{1,4}$/.test(s))) return 'invalid'
-  const values = parts.map(Number)
+  if (parts.length > 2 || !parts.every(s => /^[+-]?[0-9]{1,4}$/.test(s))) return null
+  return parts.map(Number)
+}
+
+export function check(roots: number[], raw: string) {
+  const values = parseAnswer(raw)
+  if (!values) return 'invalid'
   if (new Set(values).size < values.length) return 'duplicate'
   if (values.some(v => !roots.includes(v))) return 'incorrect'
   return values.length === roots.length ? 'correct' : 'missing'
 }
 
 export const valueAt = ({a, b, c}: Curve, x: number) => (a * x + b) * x + c
+// Supplement the API's answer code with a concrete point on this curve.
+// Repeating a wrong number needs a different hint from repeating a root.
+export function firstMiss(curve: Curve, raw: string) {
+  for (const x of parseAnswer(raw) ?? []) {
+    const y = valueAt(curve,x)
+    if (y !== 0) return {x,y}
+  }
+  return null
+}
+
 export const tidy = (n: number) => Number(n.toFixed(2)).toString()
 
 export function analyze(q: Curve) {
