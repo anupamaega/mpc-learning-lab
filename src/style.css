@@ -1,0 +1,129 @@
+:root {
+  --ink:#192322; --muted:#59625e; --rule:#cfD2ca; --paper:#faf9f4;
+  --blue:#234db6; --orange:#a43814;
+  color:var(--ink); background:var(--paper);
+  font:16px/1.55 "Inter Variable","Noto Sans Telugu","Kohinoor Telugu",sans-serif;
+  font-synthesis:none; -webkit-font-smoothing:antialiased;
+}
+* {box-sizing:border-box}
+body,h1,h2,figure,p {margin:0}
+button,input,select {font:inherit; color:inherit; background:none; border:0; padding:0}
+a {color:inherit; text-underline-offset:4px}
+button,select {cursor:pointer; font-size:14px; min-height:44px; font-weight:550}
+button:hover:not(:disabled),a:hover {color:var(--blue)}
+button:disabled {opacity:.45; cursor:default}
+:focus-visible {outline:3px solid #4775df; outline-offset:4px}
+.wrap {width:min(1180px,90%); margin:auto}
+.mast,.intro,.row,.pager,footer,figcaption,.solution {display:flex; align-items:center; justify-content:space-between; gap:16px}
+.brand,.language,nav,.actions,.buttons,.progress,.field,.plot-title {display:flex; align-items:center}
+header {border-bottom:1px solid var(--rule)}
+.mast {min-height:72px}
+.brand {font-size:19px; font-weight:710; gap:12px; letter-spacing:-.04em}
+.language {gap:20px}
+.language button {color:var(--muted); position:relative}
+.language button[aria-pressed=true] {color:var(--blue); font-weight:670}
+.language button[aria-pressed=true]::after {position:absolute; content:""; height:2px; background:currentColor; inset:auto 0 3px}
+.intro {padding:38px 0 24px; border-bottom:1px solid var(--ink); align-items:end}
+.eyebrow {font:600 12px/1.4 ui-monospace,Menlo,monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--blue)}
+.eyebrow span {margin:0 6px; color:#838e9f}
+h1 {font-weight:695; font-size:clamp(36px,4.3vw,52px); line-height:1.14; letter-spacing:-.055em; margin-top:8px}
+nav {gap:28px}
+nav button {font-size:16px; position:relative; color:var(--muted)}
+nav [aria-pressed=true] {color:var(--blue)}
+nav [aria-pressed=true]::after {content:""; position:absolute; bottom:-25px; left:0; right:0; height:4px; background:currentColor}
+.workbook {display:grid; grid-template-columns:minmax(0,1.54fr) minmax(315px,1fr); gap:clamp(24px,4vw,64px); padding:24px 0 30px}
+.plot-title {gap:12px; min-height:44px; margin-bottom:14px; font-size:19px}
+.math {font-family:Georgia,"Times New Roman",serif}
+.math .katex {font-size:1.1em}
+.line-key {width:26px; height:3px; background:var(--blue)}
+.graph {display:block; width:100%; background:#fff; border:1px solid var(--rule); border-radius:4px; cursor:crosshair}
+.graph text {font:14px "Inter Variable",sans-serif; fill:#44504d}
+.graph .var {font:italic 19px Georgia,serif}
+.graph path {fill:none; vector-effect:non-scaling-stroke}
+.grid {stroke:#e8ebe8}
+.axis {stroke:#73807c; stroke-width:1.25}
+.curve {stroke:var(--blue); stroke-width:3.2; stroke-linecap:round}
+.guide {stroke:#8296cb; stroke-dasharray:5 5}
+.vertex,.root {fill:var(--blue); stroke:white; stroke-width:2}
+.root {fill:var(--orange); stroke-width:2.5}
+figcaption {padding-top:14px; font-size:13px; color:var(--muted); flex-wrap:wrap; gap:6px}
+figcaption b {font:550 13px ui-monospace,Menlo,monospace; margin-left:4px; color:var(--ink)}
+.row {min-height:44px; margin-bottom:14px}
+select {border-bottom:1px solid var(--rule); border-radius:0; min-width:98px; font-size:15px}
+h2 {font-size:30px; line-height:1.25; letter-spacing:-.04em; margin-bottom:6px; font-weight:660}
+p,small {color:var(--muted)}
+.equation {font-size:clamp(23px,2.3vw,32px); margin:16px 0 22px; line-height:1.5}
+label {font-size:14px; font-weight:580}
+.field {gap:12px; margin:7px 0 6px; padding:0 15px; border-radius:5px; border:1px solid #9fa8a4; background:white}
+.field span {font:italic 23px Georgia,serif; color:var(--muted); white-space:nowrap}
+.field input {min-width:0; flex:1; height:50px; font-size:19px; outline:none}
+.field:focus-within {border-color:var(--blue); box-shadow:0 0 0 3px #234db624}
+small {font-size:13px; display:block}
+.actions {gap:24px; margin:18px 0}
+.primary {background:var(--blue); color:white; border-radius:5px; padding:12px 24px; font-size:15px}
+button.primary:hover:not(:disabled) {background:#183880; color:white}
+.link,.buttons button:last-child {color:var(--blue)}
+.link:hover,.buttons button:hover:not(:disabled) {text-decoration:underline; text-underline-offset:4px}
+.success,.error,.note {font-size:14px; margin:10px 0}
+.success {color:#196348}
+.error {color:var(--orange)}
+.note {padding-left:12px; border-left:3px solid var(--orange)}
+.solution {width:100%; text-align:left; border-top:1px solid var(--rule); padding-top:10px; margin-top:20px}
+.solution span {font-size:24px; font-weight:400}
+ol {margin:12px 0; padding-left:20px; font-size:15px}
+li {padding:3px 0 6px 4px}
+li div {font-size:18px; margin:6px 0}
+.slider {display:grid; grid-template-columns:24px 1fr 42px; align-items:center; gap:10px; margin-top:16px}
+.slider i {font:italic 23px Georgia,serif}
+.slider output {text-align:right; font-variant-numeric:tabular-nums}
+.slider input {
+  cursor:pointer; appearance:none; margin:0; min-width:0; width:100%; height:44px;
+  background:linear-gradient(var(--blue),var(--blue)) left center no-repeat;
+}
+.slider input::-webkit-slider-runnable-track {height:6px; background:#7992bf30; border-radius:4px}
+.slider input::-moz-range-track {height:6px; background:#7992bf30; border-radius:4px}
+.slider input::-webkit-slider-thumb {appearance:none; border-radius:50%; border:2px solid var(--blue); width:18px; height:18px; background:white; margin-top:-6px}
+.slider input::-moz-range-thumb {border-radius:50%; border:2px solid var(--blue); width:16px; height:16px; background:white}
+.trace {grid-template-columns:auto 1fr 44px; font-size:13px; margin-top:6px; gap:16px}
+.summary {margin-top:24px; padding-top:16px; border-top:1px solid var(--rule); font-size:20px}
+.summary p {font-size:15px; margin-top:10px}
+.pager {padding:12px 0; border-block:1px solid var(--rule)}
+.progress {font-size:13px; gap:14px; color:var(--muted)}
+.segments {display:flex; gap:4px}
+.segments span {width:18px; height:5px; background:#daddd6}
+.segments .current {background:#8ba5e6}
+.segments .done {background:var(--blue)}
+.buttons {gap:26px}
+footer {font-size:12px; color:var(--muted); padding:20px 0 30px}
+:lang(te) h1,:lang(te) h2,:lang(te) .eyebrow {line-height:1.5; letter-spacing:normal}
+@media (max-width:800px) {
+  .wrap {width:calc(100% - 36px); max-width:620px}
+  .mast {min-height:58px; gap:8px}
+  .brand {gap:7px; font-size:16px}
+  .brand svg {width:28px}
+  .language {gap:12px}
+  .language button {font-size:13px}
+  .intro {display:block; padding:24px 0 0}
+  nav {margin-top:10px}
+  nav [aria-pressed=true]::after {bottom:-1px; height:3px}
+  .workbook {grid-template-columns:100%; gap:16px; padding:14px 0 22px}
+  .plot-title {min-height:30px; margin-bottom:8px; font-size:17px}
+  .graph text {font-size:19px}
+  .row {margin-bottom:6px}
+  .equation {margin:10px 0; font-size:25px}
+  .pager {flex-direction:column-reverse; align-items:stretch; gap:8px}
+  .buttons {justify-content:space-between}
+  .progress {justify-content:center}
+  .trace {margin-top:0}
+  h2 {font-size:26px}
+  footer {flex-wrap:wrap; gap:4px}
+}
+@media (max-width:400px) {
+  .wrap {width:calc(100% - 28px)}
+  h1 {font-size:31px}
+  .brand {font-size:15px}
+  .brand svg {width:22px}
+  .language {gap:8px}
+  .language button {font-size:12px}
+  figcaption,figcaption b {font-size:12px}
+}
